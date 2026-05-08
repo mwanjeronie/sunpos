@@ -10,7 +10,7 @@ export function Navbar() {
             <Sun className="h-5 w-5 text-primary-foreground" />
           </span>
           <span className="font-display text-xl font-bold tracking-tight">
-            SunPay
+            SunPOS
           </span>
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium">
