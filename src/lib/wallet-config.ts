@@ -8,7 +8,7 @@ export const wagmiConfig = createConfig({
   chains: [mainnet, arbitrum, optimism, polygon, base, bsc],
   connectors: [
     injected({ shimDisconnect: true }),
-    coinbaseWallet({ appName: "SunPay" }),
+    coinbaseWallet({ appName: "SunPOS" }),
     walletConnect({ projectId, showQrModal: true }),
   ],
   transports: {

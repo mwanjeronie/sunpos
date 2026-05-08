@@ -74,10 +74,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SunPay — Pay any service in USDC on Solana" },
+      { title: "SunPOS — Pay any service in USDC on Solana" },
       { name: "description", content: "Cross-chain payments to Solana via LI.FI. Pay merchants in USDC from any EVM or Solana wallet." },
-      { name: "author", content: "SunPay" },
-      { property: "og:title", content: "SunPay — Cross-chain payments to Solana" },
+      { name: "author", content: "SunPOS" },
+      { property: "og:title", content: "SunPOS — Cross-chain payments to Solana" },
       { property: "og:description", content: "Pay any merchant in USDC on Solana from any chain, powered by LI.FI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
