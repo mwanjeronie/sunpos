@@ -115,7 +115,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ClientOnly fallback={<Outlet />}>
+      <ClientOnly>
         <AppProviders>
           <Outlet />
         </AppProviders>
