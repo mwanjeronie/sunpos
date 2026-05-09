@@ -7,7 +7,6 @@ import tsconfigPaths from "vite-tsconfig-paths";
 // SPA build used by Vercel. Bypasses TanStack Start's SSR/Cloudflare Worker
 // pipeline and produces a plain client-side bundle in dist/client.
 export default defineConfig({
-  root: path.resolve(__dirname, "spa"),
   plugins: [tsconfigPaths(), tailwindcss(), react()],
   resolve: {
     alias: { "@": path.resolve(__dirname, "src") },
@@ -16,5 +15,8 @@ export default defineConfig({
     outDir: path.resolve(__dirname, "dist/client"),
     emptyOutDir: true,
     target: "es2022",
+    rollupOptions: {
+      input: path.resolve(__dirname, "spa/index.html"),
+    },
   },
 });
