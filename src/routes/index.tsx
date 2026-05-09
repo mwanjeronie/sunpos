@@ -62,6 +62,7 @@ function PayPage() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "executing" | "success" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
+  const [routeSteps, setRouteSteps] = useState<any[] | undefined>(undefined);
 
   const { address: evmAddress } = useAccount();
   const evmChainId = useChainId();
