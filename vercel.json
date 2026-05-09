@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "vite build && node scripts/vercel-build.mjs",
+  "buildCommand": "vite build --config vite.spa.config.ts",
   "outputDirectory": "dist/client",
   "framework": null,
   "installCommand": "npm install --legacy-peer-deps",
