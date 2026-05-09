@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Navbar } from "@/components/Navbar";
 import { WalletBar } from "@/components/WalletConnectors";
+import { PaymentReceipt, type ReceiptData } from "@/components/PaymentReceipt";
 import { ensureLifi, getQuote } from "@/lib/lifi";
 import { SOLANA_CHAIN_ID, SOLANA_USDC_MINT } from "@/lib/wallet-config";
 import {
@@ -61,6 +62,7 @@ function PayPage() {
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "executing" | "success" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
+  const [routeSteps, setRouteSteps] = useState<any[] | undefined>(undefined);
 
   const { address: evmAddress } = useAccount();
   const evmChainId = useChainId();
@@ -112,22 +114,32 @@ function PayPage() {
     if (!quote) return;
     setStatus("executing");
     setStatusMsg("Confirm in your wallet…");
+    setRouteSteps(undefined);
     try {
       const { executeRoute, convertQuoteToRoute } = await import("@lifi/sdk");
       const route = convertQuoteToRoute(quote);
-      await executeRoute(route, {
+      const executed = await executeRoute(route, {
         updateRouteHook: (r) => {
+          setRouteSteps([...r.steps]);
           const last = r.steps[r.steps.length - 1];
           const proc = last?.execution?.process?.[last.execution.process.length - 1];
           if (proc) setStatusMsg(`${proc.type}: ${proc.status}${proc.message ? " — " + proc.message : ""}`);
         },
       });
+      setRouteSteps([...executed.steps]);
       setStatus("success");
       setStatusMsg("Payment delivered in USDC on Solana 🎉");
     } catch (e: any) {
       setStatus("error");
       setStatusMsg(e?.message ?? "Payment failed");
     }
+  }
+
+  function resetAll() {
+    setStatus("idle");
+    setStatusMsg("");
+    setRouteSteps(undefined);
+    setQuote(null);
   }
 
   const ready = !!recipient && !!amount && !!fromAddress;
@@ -168,6 +180,12 @@ function PayPage() {
             </p>
           </div>
 
+          {status === "success" || status === "error" ? (
+            <PaymentReceipt
+              data={{ status, message: statusMsg, steps: routeSteps, recipient, amount }}
+              onClose={resetAll}
+            />
+          ) : (
           <Card className="rounded-3xl border-2 border-foreground/5 shadow-soft">
             <CardHeader className="pb-2">
               <CardTitle className="font-display text-2xl">Send a payment</CardTitle>
@@ -240,15 +258,9 @@ function PayPage() {
                 </div>
               )}
 
-              {status !== "idle" && (
-                <div className={`flex items-start gap-2 rounded-xl p-3 text-sm ${
-                  status === "success" ? "bg-emerald-500/10 text-emerald-700" :
-                  status === "error" ? "bg-destructive/10 text-destructive" :
-                  "bg-foreground/5 text-foreground"
-                }`}>
-                  {status === "executing" && <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />}
-                  {status === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4" />}
-                  {status === "error" && <AlertCircle className="mt-0.5 h-4 w-4" />}
+              {status === "executing" && (
+                <div className="flex items-start gap-2 rounded-xl bg-foreground/5 p-3 text-sm text-foreground">
+                  <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />
                   <span>{statusMsg}</span>
                 </div>
               )}
@@ -273,7 +285,7 @@ function PayPage() {
                     size="lg"
                     className="h-14 flex-[2] rounded-xl bg-sun text-primary-foreground text-base font-semibold hover:brightness-95"
                     onClick={handlePay}
-                    disabled={status === "executing" || status === "success"}
+                    disabled={status === "executing"}
                   >
                     {status === "executing" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…</> : `Pay ${amount} USDC`}
                   </Button>
@@ -281,6 +293,7 @@ function PayPage() {
               )}
             </CardContent>
           </Card>
+          )}
         </section>
       </main>
     </div>
