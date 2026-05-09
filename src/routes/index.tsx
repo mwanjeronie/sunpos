@@ -180,6 +180,12 @@ function PayPage() {
             </p>
           </div>
 
+          {status === "success" || status === "error" ? (
+            <PaymentReceipt
+              data={{ status, message: statusMsg, steps: routeSteps, recipient, amount }}
+              onClose={resetAll}
+            />
+          ) : (
           <Card className="rounded-3xl border-2 border-foreground/5 shadow-soft">
             <CardHeader className="pb-2">
               <CardTitle className="font-display text-2xl">Send a payment</CardTitle>
