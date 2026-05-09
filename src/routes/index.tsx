@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Navbar } from "@/components/Navbar";
 import { WalletBar } from "@/components/WalletConnectors";
+import { PaymentReceipt, type ReceiptData } from "@/components/PaymentReceipt";
 import { ensureLifi, getQuote } from "@/lib/lifi";
 import { SOLANA_CHAIN_ID, SOLANA_USDC_MINT } from "@/lib/wallet-config";
 import {
