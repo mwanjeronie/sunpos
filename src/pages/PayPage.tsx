@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useAccount, useChainId, useWalletClient } from "wagmi";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
@@ -23,18 +23,9 @@ import {
   AlertCircle,
 } from "lucide-react";
 
-export const Route = createFileRoute("/")({
-  component: PayPage,
-  validateSearch: (s: Record<string, unknown>) => ({
-    to: typeof s.to === "string" ? s.to : undefined,
-    amount: typeof s.amount === "string" ? s.amount : undefined,
-    label: typeof s.label === "string" ? s.label : undefined,
-  }),
-});
-
 type SourceToken = {
   chainId: number;
-  address: string; // 0x... or native sentinel for SOL
+  address: string;
   symbol: string;
   decimals: number;
   name: string;
@@ -51,11 +42,11 @@ const SOURCE_TOKENS: SourceToken[] = [
   { chainId: SOLANA_CHAIN_ID, address: "11111111111111111111111111111111", symbol: "SOL", decimals: 9, name: "SOL on Solana" },
 ];
 
-function PayPage() {
-  const search = Route.useSearch();
-  const [recipient, setRecipient] = useState(search.to ?? "");
-  const [amount, setAmount] = useState(search.amount ?? "");
-  const [label] = useState(search.label ?? "");
+export default function PayPage() {
+  const [searchParams] = useSearchParams();
+  const [recipient, setRecipient] = useState(searchParams.get("to") ?? "");
+  const [amount, setAmount] = useState(searchParams.get("amount") ?? "");
+  const [label] = useState(searchParams.get("label") ?? "");
   const [tokenIdx, setTokenIdx] = useState(0);
   const [quote, setQuote] = useState<any>(null);
   const [quoting, setQuoting] = useState(false);
@@ -147,7 +138,6 @@ function PayPage() {
   return (
     <div className="min-h-screen">
       <Navbar />
-
       <main className="mx-auto max-w-6xl px-4 py-10 lg:py-16">
         <section className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
           <div className="flex flex-col justify-center">
@@ -186,113 +176,113 @@ function PayPage() {
               onClose={resetAll}
             />
           ) : (
-          <Card className="rounded-3xl border-2 border-foreground/5 shadow-soft">
-            <CardHeader className="pb-2">
-              <CardTitle className="font-display text-2xl">Send a payment</CardTitle>
-              {label && (
-                <p className="text-sm text-muted-foreground">For: <span className="font-medium text-foreground">{label}</span></p>
-              )}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <Label htmlFor="to">Recipient (Solana address)</Label>
-                <Input
-                  id="to"
-                  placeholder="e.g. 7xKXt…"
-                  value={recipient}
-                  onChange={(e) => setRecipient(e.target.value)}
-                  className="mt-1.5 h-12 rounded-xl bg-white font-mono text-sm"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="amount">Amount (USDC)</Label>
-                <div className="relative mt-1.5">
+            <Card className="rounded-3xl border-2 border-foreground/5 shadow-soft">
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-2xl">Send a payment</CardTitle>
+                {label && (
+                  <p className="text-sm text-muted-foreground">For: <span className="font-medium text-foreground">{label}</span></p>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="to">Recipient (Solana address)</Label>
                   <Input
-                    id="amount"
-                    type="number"
-                    inputMode="decimal"
-                    placeholder="0.00"
-                    value={amount}
-                    onChange={(e) => setAmount(e.target.value)}
-                    className="h-14 rounded-xl bg-white pr-20 text-2xl font-semibold"
+                    id="to"
+                    placeholder="e.g. 7xKXt…"
+                    value={recipient}
+                    onChange={(e) => setRecipient(e.target.value)}
+                    className="mt-1.5 h-12 rounded-xl bg-white font-mono text-sm"
                   />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg bg-sun px-2.5 py-1 text-sm font-semibold">
-                    USDC
+                </div>
+
+                <div>
+                  <Label htmlFor="amount">Amount (USDC)</Label>
+                  <div className="relative mt-1.5">
+                    <Input
+                      id="amount"
+                      type="number"
+                      inputMode="decimal"
+                      placeholder="0.00"
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                      className="h-14 rounded-xl bg-white pr-20 text-2xl font-semibold"
+                    />
+                    <span className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg bg-sun px-2.5 py-1 text-sm font-semibold">
+                      USDC
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-background">
+                    <ArrowDown className="h-4 w-4" />
                   </span>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-center">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-foreground text-background">
-                  <ArrowDown className="h-4 w-4" />
-                </span>
-              </div>
-
-              <div>
-                <Label>Pay with</Label>
-                <select
-                  value={tokenIdx}
-                  onChange={(e) => setTokenIdx(Number(e.target.value))}
-                  className="mt-1.5 h-12 w-full rounded-xl border border-input bg-white px-3 text-sm font-medium"
-                >
-                  {SOURCE_TOKENS.map((t, i) => (
-                    <option key={i} value={i}>{t.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              {error && (
-                <div className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{error}</span>
+                <div>
+                  <Label>Pay with</Label>
+                  <select
+                    value={tokenIdx}
+                    onChange={(e) => setTokenIdx(Number(e.target.value))}
+                    className="mt-1.5 h-12 w-full rounded-xl border border-input bg-white px-3 text-sm font-medium"
+                  >
+                    {SOURCE_TOKENS.map((t, i) => (
+                      <option key={i} value={i}>{t.name}</option>
+                    ))}
+                  </select>
                 </div>
-              )}
 
-              {quote && (
-                <div className="rounded-xl border border-border bg-secondary/40 p-4 text-sm">
-                  <div className="flex justify-between"><span className="text-muted-foreground">You send</span><span className="font-semibold">{formatAmount(quote.action.fromAmount, quote.action.fromToken.decimals)} {quote.action.fromToken.symbol}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Recipient gets</span><span className="font-semibold">≈ {formatAmount(quote.estimate.toAmount, quote.action.toToken.decimals)} USDC</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Route</span><span className="font-semibold">{quote.toolDetails?.name ?? quote.tool}</span></div>
-                  <div className="flex justify-between"><span className="text-muted-foreground">Est. time</span><span className="font-semibold">{Math.round((quote.estimate.executionDuration ?? 0))}s</span></div>
-                </div>
-              )}
+                {error && (
+                  <div className="flex items-start gap-2 rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
-              {status === "executing" && (
-                <div className="flex items-start gap-2 rounded-xl bg-foreground/5 p-3 text-sm text-foreground">
-                  <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />
-                  <span>{statusMsg}</span>
-                </div>
-              )}
+                {quote && (
+                  <div className="rounded-xl border border-border bg-secondary/40 p-4 text-sm">
+                    <div className="flex justify-between"><span className="text-muted-foreground">You send</span><span className="font-semibold">{formatAmount(quote.action.fromAmount, quote.action.fromToken.decimals)} {quote.action.fromToken.symbol}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Recipient gets</span><span className="font-semibold">≈ {formatAmount(quote.estimate.toAmount, quote.action.toToken.decimals)} USDC</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Route</span><span className="font-semibold">{quote.toolDetails?.name ?? quote.tool}</span></div>
+                    <div className="flex justify-between"><span className="text-muted-foreground">Est. time</span><span className="font-semibold">{Math.round((quote.estimate.executionDuration ?? 0))}s</span></div>
+                  </div>
+                )}
 
-              <Separator />
+                {status === "executing" && (
+                  <div className="flex items-start gap-2 rounded-xl bg-foreground/5 p-3 text-sm text-foreground">
+                    <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />
+                    <span>{statusMsg}</span>
+                  </div>
+                )}
 
-              {!quote ? (
-                <Button
-                  size="lg"
-                  className="h-14 w-full rounded-xl bg-foreground text-background text-base font-semibold hover:bg-foreground/90"
-                  onClick={handleQuote}
-                  disabled={!ready || quoting}
-                >
-                  {quoting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Finding best route…</> : "Get quote"}
-                </Button>
-              ) : (
-                <div className="flex gap-2">
-                  <Button variant="outline" className="h-14 flex-1 rounded-xl" onClick={() => setQuote(null)} disabled={status === "executing"}>
-                    Edit
-                  </Button>
+                <Separator />
+
+                {!quote ? (
                   <Button
                     size="lg"
-                    className="h-14 flex-[2] rounded-xl bg-sun text-primary-foreground text-base font-semibold hover:brightness-95"
-                    onClick={handlePay}
-                    disabled={status === "executing"}
+                    className="h-14 w-full rounded-xl bg-foreground text-background text-base font-semibold hover:bg-foreground/90"
+                    onClick={handleQuote}
+                    disabled={!ready || quoting}
                   >
-                    {status === "executing" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…</> : `Pay ${amount} USDC`}
+                    {quoting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Finding best route…</> : "Get quote"}
                   </Button>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                ) : (
+                  <div className="flex gap-2">
+                    <Button variant="outline" className="h-14 flex-1 rounded-xl" onClick={() => setQuote(null)} disabled={status === "executing"}>
+                      Edit
+                    </Button>
+                    <Button
+                      size="lg"
+                      className="h-14 flex-[2] rounded-xl bg-sun text-primary-foreground text-base font-semibold hover:brightness-95"
+                      onClick={handlePay}
+                      disabled={status === "executing"}
+                    >
+                      {status === "executing" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…</> : `Pay ${amount} USDC`}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           )}
         </section>
       </main>
@@ -317,18 +307,10 @@ function formatAmount(raw: string, decimals: number) {
   } catch { return raw; }
 }
 
-// Rough estimate: ask LI.FI for amount in source token equivalent to target USDC.
-// LI.FI's getQuote needs fromAmount, so we estimate naively then let LI.FI return the actual route.
-// For non-USDC sources we bias higher; user can adjust amount instead. Here we send the USDC-denominated
-// raw amount as fromAmount when source is also USDC, otherwise we send a small probe amount —
-// the UI displays the actual route. Better UX: use /quote/toAmount endpoint via toAmount API.
 function estimateFromAmount(token: SourceToken, usdcRawAmount: string) {
   if (token.symbol === "USDC") {
     if (token.decimals === 6) return usdcRawAmount;
     if (token.decimals === 18) return (BigInt(usdcRawAmount) * 10n ** 12n).toString();
   }
-  // For non-USDC, we use LI.FI's contractCalls/toAmount via getContractCallsQuote in advanced flows.
-  // For demo: treat input as USD value and convert with rough rate of 1 (user iterates).
-  // Better: switch to /quote/toAmount endpoint. For now we return USDC raw amount as fallback.
   return usdcRawAmount;
 }

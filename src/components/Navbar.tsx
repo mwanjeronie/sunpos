@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, NavLink } from "react-router-dom";
 import { Sun } from "lucide-react";
 
 export function Navbar() {
@@ -14,21 +14,27 @@ export function Navbar() {
           </span>
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium">
-          <Link
+          <NavLink
             to="/"
-            className="rounded-lg px-3 py-2 text-foreground/80 hover:bg-accent hover:text-foreground"
-            activeProps={{ className: "rounded-lg px-3 py-2 bg-accent text-foreground" }}
-            activeOptions={{ exact: true }}
+            end
+            className={({ isActive }) =>
+              isActive
+                ? "rounded-lg px-3 py-2 bg-accent text-foreground"
+                : "rounded-lg px-3 py-2 text-foreground/80 hover:bg-accent hover:text-foreground"
+            }
           >
             Pay
-          </Link>
-          <Link
+          </NavLink>
+          <NavLink
             to="/receive"
-            className="rounded-lg px-3 py-2 text-foreground/80 hover:bg-accent hover:text-foreground"
-            activeProps={{ className: "rounded-lg px-3 py-2 bg-accent text-foreground" }}
+            className={({ isActive }) =>
+              isActive
+                ? "rounded-lg px-3 py-2 bg-accent text-foreground"
+                : "rounded-lg px-3 py-2 text-foreground/80 hover:bg-accent hover:text-foreground"
+            }
           >
             Receive
-          </Link>
+          </NavLink>
           <a
             href="https://docs.li.fi/introduction/solana-ecosystem"
             target="_blank"

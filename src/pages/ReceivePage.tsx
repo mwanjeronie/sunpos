@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { useWallet } from "@solana/wallet-adapter-react";
@@ -12,9 +12,7 @@ import { Navbar } from "@/components/Navbar";
 import { SolanaConnectButton } from "@/components/WalletConnectors";
 import { Copy, Check, ExternalLink, QrCode } from "lucide-react";
 
-export const Route = createFileRoute("/receive")({ component: ReceivePage });
-
-function ReceivePage() {
+export default function ReceivePage() {
   const { publicKey } = useWallet();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
@@ -23,7 +21,7 @@ function ReceivePage() {
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
-    if (typeof window !== "undefined") setOrigin(window.location.origin);
+    setOrigin(window.location.origin);
   }, []);
 
   useEffect(() => {
@@ -133,8 +131,7 @@ function ReceivePage() {
 
               {ready && (
                 <Link
-                  to="/"
-                  search={{ to: address, amount, label: label || undefined }}
+                  to={`/?to=${encodeURIComponent(address)}&amount=${encodeURIComponent(amount)}${label ? `&label=${encodeURIComponent(label)}` : ""}`}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground underline underline-offset-4"
                 >
                   Open as a payer <ExternalLink className="h-3.5 w-3.5" />
