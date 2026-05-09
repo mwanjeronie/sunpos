@@ -258,15 +258,9 @@ function PayPage() {
                 </div>
               )}
 
-              {status !== "idle" && (
-                <div className={`flex items-start gap-2 rounded-xl p-3 text-sm ${
-                  status === "success" ? "bg-emerald-500/10 text-emerald-700" :
-                  status === "error" ? "bg-destructive/10 text-destructive" :
-                  "bg-foreground/5 text-foreground"
-                }`}>
-                  {status === "executing" && <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />}
-                  {status === "success" && <CheckCircle2 className="mt-0.5 h-4 w-4" />}
-                  {status === "error" && <AlertCircle className="mt-0.5 h-4 w-4" />}
+              {status === "executing" && (
+                <div className="flex items-start gap-2 rounded-xl bg-foreground/5 p-3 text-sm text-foreground">
+                  <Loader2 className="mt-0.5 h-4 w-4 animate-spin" />
                   <span>{statusMsg}</span>
                 </div>
               )}
