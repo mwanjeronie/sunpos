@@ -285,7 +285,7 @@ function PayPage() {
                     size="lg"
                     className="h-14 flex-[2] rounded-xl bg-sun text-primary-foreground text-base font-semibold hover:brightness-95"
                     onClick={handlePay}
-                    disabled={status === "executing" || status === "success"}
+                    disabled={status === "executing"}
                   >
                     {status === "executing" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…</> : `Pay ${amount} USDC`}
                   </Button>
