@@ -114,22 +114,32 @@ function PayPage() {
     if (!quote) return;
     setStatus("executing");
     setStatusMsg("Confirm in your wallet…");
+    setRouteSteps(undefined);
     try {
       const { executeRoute, convertQuoteToRoute } = await import("@lifi/sdk");
       const route = convertQuoteToRoute(quote);
-      await executeRoute(route, {
+      const executed = await executeRoute(route, {
         updateRouteHook: (r) => {
+          setRouteSteps([...r.steps]);
           const last = r.steps[r.steps.length - 1];
           const proc = last?.execution?.process?.[last.execution.process.length - 1];
           if (proc) setStatusMsg(`${proc.type}: ${proc.status}${proc.message ? " — " + proc.message : ""}`);
         },
       });
+      setRouteSteps([...executed.steps]);
       setStatus("success");
       setStatusMsg("Payment delivered in USDC on Solana 🎉");
     } catch (e: any) {
       setStatus("error");
       setStatusMsg(e?.message ?? "Payment failed");
     }
+  }
+
+  function resetAll() {
+    setStatus("idle");
+    setStatusMsg("");
+    setRouteSteps(undefined);
+    setQuote(null);
   }
 
   const ready = !!recipient && !!amount && !!fromAddress;
