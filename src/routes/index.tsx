@@ -299,6 +299,7 @@ function PayPage() {
               )}
             </CardContent>
           </Card>
+          )}
         </section>
       </main>
     </div>
