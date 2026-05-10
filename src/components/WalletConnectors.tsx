@@ -1,4 +1,6 @@
 import { useAccount, useConnect, useDisconnect } from "wagmi";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
 
@@ -38,10 +40,21 @@ export function EvmConnectButton() {
   );
 }
 
+export function SolanaConnectButton() {
+  return <WalletMultiButton />;
+}
+
 export function WalletBar() {
+  const { publicKey, connected } = useWallet();
   return (
     <div className="flex flex-wrap items-center gap-2">
       <EvmConnectButton />
+      <SolanaConnectButton />
+      {connected && publicKey && (
+        <span className="rounded-xl border border-border bg-white px-3 py-1.5 text-xs font-mono">
+          SOL · {short(publicKey.toBase58())}
+        </span>
+      )}
     </div>
   );
 }
