@@ -9,9 +9,16 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Navbar } from "@/components/Navbar";
 import { Copy, Check, ExternalLink, QrCode } from "lucide-react";
+import { useWallet } from "@solana/wallet-adapter-react";
+import { SolanaConnectButton } from "@/components/WalletConnectors";
 
 export default function ReceivePage() {
+  const { publicKey } = useWallet();
   const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    if (publicKey) setAddress(publicKey.toBase58());
+  }, [publicKey]);
   const [amount, setAmount] = useState("");
   const [label, setLabel] = useState("");
   const [copied, setCopied] = useState(false);
@@ -73,7 +80,7 @@ export default function ReceivePage() {
                     className="h-12 rounded-xl bg-white font-mono text-sm"
                   />
                 </div>
-                
+                <div className="mt-2"><SolanaConnectButton /></div>
               </div>
 
               <div>

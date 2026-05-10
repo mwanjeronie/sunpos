@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { useAccount, useChainId, useWalletClient } from "wagmi";
+import { useWallet, useConnection } from "@solana/wallet-adapter-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -57,11 +58,14 @@ export default function PayPage() {
   const { address: evmAddress } = useAccount();
   const evmChainId = useChainId();
   const { data: walletClient } = useWalletClient();
+  const { publicKey: solPublicKey } = useWallet();
+  const { connection: solConnection } = useConnection();
 
   useEffect(() => { ensureLifi(); }, []);
 
   const token = SOURCE_TOKENS[tokenIdx];
-  const fromAddress = evmAddress;
+  const isSolanaSource = token.chainId === SOLANA_CHAIN_ID;
+  const fromAddress = isSolanaSource ? solPublicKey?.toBase58() : evmAddress;
 
   const usdcAmount = useMemo(() => {
     if (!amount) return "0";
