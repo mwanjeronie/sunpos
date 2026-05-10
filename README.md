@@ -47,6 +47,8 @@ The app runs with defaults (public RPCs, LI.FI integrator string in code). For p
 
 ## Deploy
 
+**Live demo:** [https://sunpos.vercel.app](https://sunpos.vercel.app)
+
 The repo includes [`vercel.json`](vercel.json) SPA rewrites so client routes like `/receive` work on [Vercel](https://vercel.com).
 
 ## Screenshots
