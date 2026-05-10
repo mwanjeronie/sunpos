@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
-import { useWallet } from "@solana/wallet-adapter-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,11 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Navbar } from "@/components/Navbar";
-import { SolanaConnectButton } from "@/components/WalletConnectors";
 import { Copy, Check, ExternalLink, QrCode } from "lucide-react";
 
 export default function ReceivePage() {
-  const { publicKey } = useWallet();
   const [address, setAddress] = useState("");
   const [amount, setAmount] = useState("");
   const [label, setLabel] = useState("");
@@ -24,9 +21,6 @@ export default function ReceivePage() {
     setOrigin(window.location.origin);
   }, []);
 
-  useEffect(() => {
-    if (publicKey && !address) setAddress(publicKey.toBase58());
-  }, [publicKey, address]);
 
   const link = useMemo(() => {
     if (!address || !amount) return "";
@@ -79,7 +73,7 @@ export default function ReceivePage() {
                     className="h-12 rounded-xl bg-white font-mono text-sm"
                   />
                 </div>
-                <div className="mt-2"><SolanaConnectButton /></div>
+                
               </div>
 
               <div>

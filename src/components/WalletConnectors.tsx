@@ -1,6 +1,4 @@
 import { useAccount, useConnect, useDisconnect } from "wagmi";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { Button } from "@/components/ui/button";
 import { Wallet } from "lucide-react";
 
@@ -30,8 +28,8 @@ export function EvmConnectButton() {
   const injected = connectors.find((c) => c.id === "injected") ?? connectors[0];
   return (
     <Button
-      onClick={() => connect({ connector: injected })}
-      disabled={isPending}
+      onClick={() => injected && connect({ connector: injected })}
+      disabled={isPending || !injected}
       className="gap-2 rounded-xl bg-foreground text-background hover:bg-foreground/90"
     >
       <Wallet className="h-4 w-4" />
@@ -40,38 +38,10 @@ export function EvmConnectButton() {
   );
 }
 
-export function SolanaConnectButton() {
-  const { publicKey, connected, disconnect } = useWallet();
-  const { setVisible } = useWalletModal();
-
-  if (connected) {
-    return (
-      <Button
-        variant="outline"
-        onClick={() => disconnect()}
-        className="gap-2 rounded-xl border-border bg-white"
-      >
-        <span className="h-2 w-2 rounded-full bg-emerald-500" />
-        SOL · {short(publicKey?.toBase58())}
-      </Button>
-    );
-  }
-  return (
-    <Button
-      onClick={() => setVisible(true)}
-      className="gap-2 rounded-xl bg-primary text-primary-foreground hover:brightness-95"
-    >
-      <Wallet className="h-4 w-4" />
-      Connect Solana
-    </Button>
-  );
-}
-
 export function WalletBar() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <EvmConnectButton />
-      <SolanaConnectButton />
     </div>
   );
 }
