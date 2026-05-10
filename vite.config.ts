@@ -10,11 +10,17 @@ export default defineConfig({
   plugins: [react(), tailwindcss(), tsconfigPaths()],
   resolve: {
     alias: [
+      // jayson is Node-only (used by @solana/web3.js for HTTP RPC fallback);
+      // browser uses fetch, so a no-op stub is safe.
       { find: /^jayson(\/.*)?$/, replacement: empty },
-      { find: /^rpc-websockets(\/.*)?$/, replacement: empty },
     ],
   },
   define: {
     global: "globalThis",
+  },
+  optimizeDeps: {
+    esbuildOptions: {
+      define: { global: "globalThis" },
+    },
   },
 });
