@@ -34,7 +34,19 @@ React, TypeScript, Vite, Solana, LI.FI SDK, wagmi, viem, Tailwind CSS.
 
 ## Step 2 — Images
 
-Use screenshots from the live app:
+The form requires a **square logo** and a **wide banner** (see validation on step 2).
+
+Quick placeholders (generated locally with Pillow, not in git):
+
+```bash
+mkdir -p submit-assets && python3 -c "
+from PIL import Image
+Image.new('RGB', (512, 512), (245, 197, 66)).save('submit-assets/logo.png')
+Image.new('RGB', (1200, 400), (26, 26, 26)).save('submit-assets/banner.png')
+"
+```
+
+Then upload `submit-assets/logo.png` and `submit-assets/banner.png`, and optionally add **screenshots** from:
 
 - **Pay:** https://sunpos.vercel.app/
 - **Receive:** https://sunpos.vercel.app/receive
