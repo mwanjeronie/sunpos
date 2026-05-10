@@ -6,14 +6,18 @@ import { AppProviders } from "./components/AppProviders";
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
-  static getDerivedStateFromError(error: Error) { return { error }; }
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
   render() {
     if (this.state.error) {
       return (
         <div style={{ padding: 32, fontFamily: "monospace" }}>
           <h2>Runtime error</h2>
           <pre style={{ whiteSpace: "pre-wrap" }}>{(this.state.error as Error).message}</pre>
-          <pre style={{ whiteSpace: "pre-wrap", fontSize: 12, opacity: 0.6 }}>{(this.state.error as Error).stack}</pre>
+          <pre style={{ whiteSpace: "pre-wrap", fontSize: 12, opacity: 0.6 }}>
+            {(this.state.error as Error).stack}
+          </pre>
         </div>
       );
     }
@@ -28,5 +32,5 @@ createRoot(document.getElementById("root")!).render(
         <App />
       </AppProviders>
     </ErrorBoundary>
-  </StrictMode>
+  </StrictMode>,
 );

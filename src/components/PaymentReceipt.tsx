@@ -1,6 +1,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import type { Token } from "@lifi/types";
 import { CheckCircle2, AlertCircle, ExternalLink, Copy, Loader2 } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ type ProcessLike = {
 type StepLike = {
   tool?: string;
   toolDetails?: { name?: string };
-  action?: { fromChainId?: number; toChainId?: number; fromToken?: any; toToken?: any };
+  action?: { fromChainId?: number; toChainId?: number; fromToken?: Token; toToken?: Token };
   execution?: { status?: string; process?: ProcessLike[] };
 };
 
@@ -71,8 +72,8 @@ export function PaymentReceipt({ data, onClose }: { data: ReceiptData; onClose: 
               isSuccess
                 ? "bg-emerald-500/15 text-emerald-700"
                 : isError
-                ? "bg-destructive/15 text-destructive"
-                : "bg-sun text-foreground"
+                  ? "bg-destructive/15 text-destructive"
+                  : "bg-sun text-foreground"
             }`}
           >
             {isSuccess ? (
@@ -145,7 +146,9 @@ export function PaymentReceipt({ data, onClose }: { data: ReceiptData; onClose: 
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-semibold">
                         {proc.type ?? "step"}{" "}
-                        <span className="text-muted-foreground">via {step.toolDetails?.name ?? step.tool}</span>
+                        <span className="text-muted-foreground">
+                          via {step.toolDetails?.name ?? step.tool}
+                        </span>
                       </p>
                       <Badge
                         variant={ok ? "default" : failed ? "destructive" : "secondary"}
@@ -155,7 +158,9 @@ export function PaymentReceipt({ data, onClose }: { data: ReceiptData; onClose: 
                       </Badge>
                     </div>
                     {proc.message && (
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">{proc.message}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {proc.message}
+                      </p>
                     )}
                     {proc.txHash && (
                       <div className="mt-1.5 flex items-center gap-2">

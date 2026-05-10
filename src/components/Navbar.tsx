@@ -9,9 +9,7 @@ export function Navbar() {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-sun shadow-soft">
             <Sun className="h-5 w-5 text-primary-foreground" />
           </span>
-          <span className="font-display text-xl font-bold tracking-tight">
-            SunPOS
-          </span>
+          <span className="font-display text-xl font-bold tracking-tight">SunPOS</span>
         </Link>
         <nav className="flex items-center gap-1 text-sm font-medium">
           <NavLink

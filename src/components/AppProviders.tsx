@@ -12,10 +12,7 @@ import "@solana/wallet-adapter-react-ui/styles.css";
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
   const endpoint = useMemo(() => clusterApiUrl("mainnet-beta"), []);
-  const wallets = useMemo(
-    () => [new PhantomWalletAdapter(), new SolflareWalletAdapter()],
-    [],
-  );
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
 
   return (
     <QueryClientProvider client={queryClient}>

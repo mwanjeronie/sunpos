@@ -84,8 +84,13 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html, body { font-family: var(--font-sans); }
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -94,13 +99,25 @@
       radial-gradient(900px 500px at -10% 110%, oklch(0.88 0.14 92 / 0.35), transparent 60%);
     background-attachment: fixed;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
 }
 
 @layer utilities {
-  .bg-sun { background-image: var(--gradient-sun); }
-  .bg-night { background-image: var(--gradient-night); }
-  .shadow-soft { box-shadow: var(--shadow-soft); }
+  .bg-sun {
+    background-image: var(--gradient-sun);
+  }
+  .bg-night {
+    background-image: var(--gradient-night);
+  }
+  .shadow-soft {
+    box-shadow: var(--shadow-soft);
+  }
   .glass {
     background-color: oklch(1 0 0 / 0.7);
     backdrop-filter: blur(12px);

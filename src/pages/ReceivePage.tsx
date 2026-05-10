@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,12 +22,12 @@ export default function ReceivePage() {
   const [amount, setAmount] = useState("");
   const [label, setLabel] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
 
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
-
 
   const link = useMemo(() => {
     if (!address || !amount) return "";
@@ -41,10 +41,15 @@ export default function ReceivePage() {
 
   const ready = !!address && !!amount;
 
-  function copy() {
-    navigator.clipboard.writeText(link);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  async function copy() {
+    setCopyError(null);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setCopyError("Could not copy — try selecting the link manually or use HTTPS.");
+    }
   }
 
   return (
@@ -59,8 +64,8 @@ export default function ReceivePage() {
             Get paid in <span className="rounded-xl bg-sun px-2 py-1">USDC</span>, from anywhere.
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Set the price, share a QR or link. Customers pay with whatever they hold —
-            you receive USDC on Solana.
+            Set the price, share a QR or link. Customers pay with whatever they hold — you receive
+            USDC on Solana.
           </p>
         </div>
 
@@ -80,7 +85,9 @@ export default function ReceivePage() {
                     className="h-12 rounded-xl bg-white font-mono text-sm"
                   />
                 </div>
-                <div className="mt-2"><SolanaConnectButton /></div>
+                <div className="mt-2">
+                  <SolanaConnectButton />
+                </div>
               </div>
 
               <div>
@@ -121,13 +128,14 @@ export default function ReceivePage() {
                   />
                   <Button
                     type="button"
-                    onClick={copy}
+                    onClick={() => void copy()}
                     disabled={!ready}
                     className="h-12 rounded-xl bg-foreground text-background hover:bg-foreground/90"
                   >
                     {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   </Button>
                 </div>
+                {copyError && <p className="mt-1.5 text-sm text-destructive">{copyError}</p>}
               </div>
 
               {ready && (
@@ -153,7 +161,8 @@ export default function ReceivePage() {
                       <QRCode value={link} size={232} fgColor="#1a1a1a" bgColor="#ffffff" />
                     ) : (
                       <div className="grid h-[232px] w-[232px] place-items-center text-center text-sm text-muted-foreground">
-                        Enter address &<br />amount to generate QR
+                        Enter address &<br />
+                        amount to generate QR
                       </div>
                     )}
                   </div>

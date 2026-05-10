@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
-import { useAccount, useChainId, useWalletClient } from "wagmi";
-import { useWallet, useConnection } from "@solana/wallet-adapter-react";
+import { useAccount } from "wagmi";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,18 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Navbar } from "@/components/Navbar";
 import { WalletBar } from "@/components/WalletConnectors";
-import { PaymentReceipt, type ReceiptData } from "@/components/PaymentReceipt";
+import { PaymentReceipt } from "@/components/PaymentReceipt";
 import { ensureLifi, getQuote } from "@/lib/lifi";
 import { SOLANA_CHAIN_ID, SOLANA_USDC_MINT } from "@/lib/wallet-config";
-import {
-  ArrowDown,
-  Loader2,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import type { LiFiStep, Step } from "@lifi/types";
+import { ArrowDown, Loader2, ShieldCheck, Sparkles, Zap, AlertCircle } from "lucide-react";
+
+function errorMessage(e: unknown, fallback: string) {
+  return e instanceof Error ? e.message : fallback;
+}
 
 type SourceToken = {
   chainId: number;
@@ -32,14 +29,62 @@ type SourceToken = {
 };
 
 const SOURCE_TOKENS: SourceToken[] = [
-  { chainId: 1, address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", symbol: "USDC", decimals: 6, name: "USDC on Ethereum" },
-  { chainId: 1, address: "0x0000000000000000000000000000000000000000", symbol: "ETH", decimals: 18, name: "ETH on Ethereum" },
-  { chainId: 42161, address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", symbol: "USDC", decimals: 6, name: "USDC on Arbitrum" },
-  { chainId: 10, address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85", symbol: "USDC", decimals: 6, name: "USDC on Optimism" },
-  { chainId: 137, address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", symbol: "USDC", decimals: 6, name: "USDC on Polygon" },
-  { chainId: 8453, address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", symbol: "USDC", decimals: 6, name: "USDC on Base" },
-  { chainId: 56, address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", symbol: "USDC", decimals: 18, name: "USDC on BSC" },
-  { chainId: SOLANA_CHAIN_ID, address: "11111111111111111111111111111111", symbol: "SOL", decimals: 9, name: "SOL on Solana" },
+  {
+    chainId: 1,
+    address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    symbol: "USDC",
+    decimals: 6,
+    name: "USDC on Ethereum",
+  },
+  {
+    chainId: 1,
+    address: "0x0000000000000000000000000000000000000000",
+    symbol: "ETH",
+    decimals: 18,
+    name: "ETH on Ethereum",
+  },
+  {
+    chainId: 42161,
+    address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    symbol: "USDC",
+    decimals: 6,
+    name: "USDC on Arbitrum",
+  },
+  {
+    chainId: 10,
+    address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+    symbol: "USDC",
+    decimals: 6,
+    name: "USDC on Optimism",
+  },
+  {
+    chainId: 137,
+    address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+    symbol: "USDC",
+    decimals: 6,
+    name: "USDC on Polygon",
+  },
+  {
+    chainId: 8453,
+    address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    symbol: "USDC",
+    decimals: 6,
+    name: "USDC on Base",
+  },
+  {
+    chainId: 56,
+    address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+    symbol: "USDC",
+    decimals: 18,
+    name: "USDC on BSC",
+  },
+  {
+    chainId: SOLANA_CHAIN_ID,
+    address: "11111111111111111111111111111111",
+    symbol: "SOL",
+    decimals: 9,
+    name: "SOL on Solana",
+  },
 ];
 
 export default function PayPage() {
@@ -48,20 +93,19 @@ export default function PayPage() {
   const [amount, setAmount] = useState(searchParams.get("amount") ?? "");
   const [label] = useState(searchParams.get("label") ?? "");
   const [tokenIdx, setTokenIdx] = useState(0);
-  const [quote, setQuote] = useState<any>(null);
+  const [quote, setQuote] = useState<LiFiStep | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "executing" | "success" | "error">("idle");
   const [statusMsg, setStatusMsg] = useState("");
-  const [routeSteps, setRouteSteps] = useState<any[] | undefined>(undefined);
+  const [routeSteps, setRouteSteps] = useState<Step[] | undefined>(undefined);
 
   const { address: evmAddress } = useAccount();
-  const evmChainId = useChainId();
-  const { data: walletClient } = useWalletClient();
   const { publicKey: solPublicKey } = useWallet();
-  const { connection: solConnection } = useConnection();
 
-  useEffect(() => { ensureLifi(); }, []);
+  useEffect(() => {
+    ensureLifi();
+  }, []);
 
   const token = SOURCE_TOKENS[tokenIdx];
   const isSolanaSource = token.chainId === SOLANA_CHAIN_ID;
@@ -95,8 +139,8 @@ export default function PayPage() {
         slippage: 0.01,
       });
       setQuote(q);
-    } catch (e: any) {
-      setError(e?.message ?? "Failed to get a route. Try a different source token or amount.");
+    } catch (e: unknown) {
+      setError(errorMessage(e, "Failed to get a route. Try a different source token or amount."));
     } finally {
       setQuoting(false);
     }
@@ -115,15 +159,16 @@ export default function PayPage() {
           setRouteSteps([...r.steps]);
           const last = r.steps[r.steps.length - 1];
           const proc = last?.execution?.process?.[last.execution.process.length - 1];
-          if (proc) setStatusMsg(`${proc.type}: ${proc.status}${proc.message ? " — " + proc.message : ""}`);
+          if (proc)
+            setStatusMsg(`${proc.type}: ${proc.status}${proc.message ? " — " + proc.message : ""}`);
         },
       });
       setRouteSteps([...executed.steps]);
       setStatus("success");
       setStatusMsg("Payment delivered in USDC on Solana 🎉");
-    } catch (e: any) {
+    } catch (e: unknown) {
       setStatus("error");
-      setStatusMsg(e?.message ?? "Payment failed");
+      setStatusMsg(errorMessage(e, "Payment failed"));
     }
   }
 
@@ -152,20 +197,31 @@ export default function PayPage() {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              Spend tokens from <strong>any chain</strong> — Ethereum, Arbitrum, Base, Polygon,
-              BSC or Solana itself. We bridge & swap so the merchant always gets clean USDC.
+              Spend tokens from <strong>any chain</strong> — Ethereum, Arbitrum, Base, Polygon, BSC
+              or Solana itself. We bridge & swap so the merchant always gets clean USDC.
             </p>
             <div className="mt-7 flex flex-wrap gap-2">
               <WalletBar />
             </div>
             <div className="mt-8 grid grid-cols-3 gap-3 text-sm">
               <Feature icon={<Zap className="h-4 w-4" />} title="One-click" sub="Best route auto" />
-              <Feature icon={<ShieldCheck className="h-4 w-4" />} title="Non-custodial" sub="You sign, you send" />
-              <Feature icon={<Sparkles className="h-4 w-4" />} title="20+ chains" sub="Any token in" />
+              <Feature
+                icon={<ShieldCheck className="h-4 w-4" />}
+                title="Non-custodial"
+                sub="You sign, you send"
+              />
+              <Feature
+                icon={<Sparkles className="h-4 w-4" />}
+                title="20+ chains"
+                sub="Any token in"
+              />
             </div>
             <p className="mt-6 text-sm text-muted-foreground">
               Are you a merchant?{" "}
-              <Link to="/receive" className="font-semibold text-foreground underline underline-offset-4">
+              <Link
+                to="/receive"
+                className="font-semibold text-foreground underline underline-offset-4"
+              >
                 Create a payment request →
               </Link>
             </p>
@@ -181,7 +237,9 @@ export default function PayPage() {
               <CardHeader className="pb-2">
                 <CardTitle className="font-display text-2xl">Send a payment</CardTitle>
                 {label && (
-                  <p className="text-sm text-muted-foreground">For: <span className="font-medium text-foreground">{label}</span></p>
+                  <p className="text-sm text-muted-foreground">
+                    For: <span className="font-medium text-foreground">{label}</span>
+                  </p>
                 )}
               </CardHeader>
               <CardContent className="space-y-4">
@@ -228,7 +286,9 @@ export default function PayPage() {
                     className="mt-1.5 h-12 w-full rounded-xl border border-input bg-white px-3 text-sm font-medium"
                   >
                     {SOURCE_TOKENS.map((t, i) => (
-                      <option key={i} value={i}>{t.name}</option>
+                      <option key={i} value={i}>
+                        {t.name}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -242,10 +302,30 @@ export default function PayPage() {
 
                 {quote && (
                   <div className="rounded-xl border border-border bg-secondary/40 p-4 text-sm">
-                    <div className="flex justify-between"><span className="text-muted-foreground">You send</span><span className="font-semibold">{formatAmount(quote.action.fromAmount, quote.action.fromToken.decimals)} {quote.action.fromToken.symbol}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Recipient gets</span><span className="font-semibold">≈ {formatAmount(quote.estimate.toAmount, quote.action.toToken.decimals)} USDC</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Route</span><span className="font-semibold">{quote.toolDetails?.name ?? quote.tool}</span></div>
-                    <div className="flex justify-between"><span className="text-muted-foreground">Est. time</span><span className="font-semibold">{Math.round((quote.estimate.executionDuration ?? 0))}s</span></div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">You send</span>
+                      <span className="font-semibold">
+                        {formatAmount(quote.action.fromAmount, quote.action.fromToken.decimals)}{" "}
+                        {quote.action.fromToken.symbol}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Recipient gets</span>
+                      <span className="font-semibold">
+                        ≈ {formatAmount(quote.estimate.toAmount, quote.action.toToken.decimals)}{" "}
+                        USDC
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Route</span>
+                      <span className="font-semibold">{quote.toolDetails?.name ?? quote.tool}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Est. time</span>
+                      <span className="font-semibold">
+                        {Math.round(quote.estimate.executionDuration ?? 0)}s
+                      </span>
+                    </div>
                   </div>
                 )}
 
@@ -265,11 +345,22 @@ export default function PayPage() {
                     onClick={handleQuote}
                     disabled={!ready || quoting}
                   >
-                    {quoting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Finding best route…</> : "Get quote"}
+                    {quoting ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Finding best route…
+                      </>
+                    ) : (
+                      "Get quote"
+                    )}
                   </Button>
                 ) : (
                   <div className="flex gap-2">
-                    <Button variant="outline" className="h-14 flex-1 rounded-xl" onClick={() => setQuote(null)} disabled={status === "executing"}>
+                    <Button
+                      variant="outline"
+                      className="h-14 flex-1 rounded-xl"
+                      onClick={() => setQuote(null)}
+                      disabled={status === "executing"}
+                    >
                       Edit
                     </Button>
                     <Button
@@ -278,7 +369,13 @@ export default function PayPage() {
                       onClick={handlePay}
                       disabled={status === "executing"}
                     >
-                      {status === "executing" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…</> : `Pay ${amount} USDC`}
+                      {status === "executing" ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Paying…
+                        </>
+                      ) : (
+                        `Pay ${amount} USDC`
+                      )}
                     </Button>
                   </div>
                 )}
@@ -305,7 +402,9 @@ function formatAmount(raw: string, decimals: number) {
   try {
     const n = Number(BigInt(raw)) / 10 ** decimals;
     return n.toLocaleString(undefined, { maximumFractionDigits: 6 });
-  } catch { return raw; }
+  } catch {
+    return raw;
+  }
 }
 
 function estimateFromAmount(token: SourceToken, usdcRawAmount: string) {
