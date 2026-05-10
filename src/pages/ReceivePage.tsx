@@ -21,9 +21,6 @@ export default function ReceivePage() {
     setOrigin(window.location.origin);
   }, []);
 
-  useEffect(() => {
-    if (publicKey && !address) setAddress(publicKey.toBase58());
-  }, [publicKey, address]);
 
   const link = useMemo(() => {
     if (!address || !amount) return "";
@@ -76,7 +73,7 @@ export default function ReceivePage() {
                     className="h-12 rounded-xl bg-white font-mono text-sm"
                   />
                 </div>
-                <div className="mt-2"><SolanaConnectButton /></div>
+                
               </div>
 
               <div>
