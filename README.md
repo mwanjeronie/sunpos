@@ -51,12 +51,9 @@ The app runs with defaults (public RPCs, LI.FI integrator string in code). For p
 
 The repo includes [`vercel.json`](vercel.json) SPA rewrites so client routes like `/receive` work on [Vercel](https://vercel.com).
 
-## Screenshots
+## Marketing / hackathon assets
 
-Add your own after deploy:
-
-- Pay page — quote + “Pay with” selector  
-- Receive page — QR + shareable link  
+Branded **logo**, **banner**, and **screenshots** (Pay + Receive + prefilled Pay link) are in [`docs/hackathon-assets/`](docs/hackathon-assets/). See that folder’s README for filenames and how to regenerate artwork with `scripts/generate-hackathon-assets.py`.
 
 ## License
 

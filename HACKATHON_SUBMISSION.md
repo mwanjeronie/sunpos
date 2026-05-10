@@ -34,22 +34,15 @@ React, TypeScript, Vite, Solana, LI.FI SDK, wagmi, viem, Tailwind CSS.
 
 ## Step 2 — Images
 
-The form requires a **square logo** and a **wide banner** (see validation on step 2).
+Ready-made files live in **[`docs/hackathon-assets/`](./docs/hackathon-assets/)** (see [`README.md`](./docs/hackathon-assets/README.md) there).
 
-Quick placeholders (generated locally with Pillow, not in git):
+| Portal field | Upload this file |
+|----------------|------------------|
+| **Project logo** | `docs/hackathon-assets/logo.png` (or `logo-512.png`) |
+| **Project banner** | `docs/hackathon-assets/banner.png` (or `banner-1200x400.png`) |
+| **Screenshots (up to 3)** | `screenshot-pay.png`, `screenshot-receive.png`, `screenshot-pay-prefilled.png` |
 
-```bash
-mkdir -p submit-assets && python3 -c "
-from PIL import Image
-Image.new('RGB', (512, 512), (245, 197, 66)).save('submit-assets/logo.png')
-Image.new('RGB', (1200, 400), (26, 26, 26)).save('submit-assets/banner.png')
-"
-```
-
-Then upload `submit-assets/logo.png` and `submit-assets/banner.png`, and optionally add **screenshots** from:
-
-- **Pay:** https://sunpos.vercel.app/
-- **Receive:** https://sunpos.vercel.app/receive
+Regenerate logo/banner: `python3 scripts/generate-hackathon-assets.py` (needs Pillow).
 
 ---
 
